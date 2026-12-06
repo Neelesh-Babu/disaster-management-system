@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Roboto', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #f3f4f6;
+    }
+
+    .container {
+        width: 320px;
+        padding: 40px;
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0px 4px 25px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 30px;
+        color: #333;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+        width: calc(100% - 20px);
+        padding: 15px;
+        margin: 15px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+
+    input[type="submit"] {
+        width: calc(100% - 20px);
+        padding: 15px;
+        border: none;
+        border-radius: 5px;
+        background-color: #1A76D1;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    input[type="submit"]:hover {
+        background-color: #1A76D1;
+    }
+
+    .link {
+        margin-top: 20px;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .link a {
+        color: #007bff;
+        text-decoration: none;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>Register</h2>
+    <form action="homee.html"> 
+        <input type="text" placeholder="Username" id="name" required>
+        <input type="text" placeholder="Email" id="email" required>
+        <input type="password" placeholder="Password" id="password" required>
+        <input type="submit" id="login_in" value="Login">
+    </form>
+    <div class="link">
+        Already have a account <a href="register.html">Login</a>
+    </div>
+</div>
+
+<script type="module">
+    // Import the functions you need from the SDKs you need
+    import { auth } from '../FirebaseConfig';
+    import { useNavigate, useLocation } from 'react-router-dom';
+    import { isSignInWithEmailLink, sendSignInLinkToEmail, signInWithEmailLink } from 'firebase/auth';
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.19.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendEmailVerification,
+    } from "firebase/auth";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "REPLACE_WITH_APIKEY",
+      authDomain: "REPLACE_WITH_AUTHDOMAIN",
+      projectId: "REPLACE_WITH_PROJECTID",
+      storageBucket: "REPLACE_WITH_STORAGEBUCKET",
+      messagingSenderId: "REPLACE_WITH_MESSAGINGSENDERID",
+      appId: "REPLACE_WITH_APPID",
+      measurementId: "REPLACE_WITH_MEASUREMENTID",
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth();
+    //get ref to database services
+    let signup = document.getElementById("signup");
+    signup.addEventListener("click", (e)=> {
+        let username = document.getElementById("name").value;
+        let email = document.getElementById("email").value;
+        let password = document.getElementById("password").value;
+
+         createUserWithEmailAndPassword(auth,email,password)
+             .then((userCredentials) => {
+                sendEmailVerification(auth.currentUser)
+                   .then(() =>{
+                    alert("Check your Email for Verification link")
+                   });
+                   alert("User Created");
+                   const user = userCredentials.user;
+                   console.log(user);
+             })
+             .catch((error)=>{
+             const errorcode = error.code;
+             const errorMessage = error.message;
+            });
+        });
+        
+            let login = document.getElementById("login_in");
+            let dspEmail = document.getElementById("displayEmail");
+            let status = document.getElementById("status");
+
+            login.addEventListener("click", (e)=> {
+                let username = document.getElementById("name").value;
+                let email = document.getElementById("email").value;
+                let password = document.getElementById("password").value;
+        
+                 signInWithEmailAndPassword(auth,email,password)
+                     .then((userCredentials) =>{
+          
+                           alert("User logged in successfully");
+                           const user = userCredentials.user;
+                           console.log(user);
+
+                           displayEmail.textcontent = user.email;
+                           status = textcontent = user.emailVerified;
+
+                     })
+                     .catch((error)=>{
+                     const errorcode = error.code;
+                     const errorMessage = error.message;
+                    });
+                });
+                
+                
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.10.10/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.10.10/firebase/auth"></script>
+
+</body>
+</html>
